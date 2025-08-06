@@ -4,6 +4,9 @@
               addUsingNamespaceToJuceHeader="0" jucerFormatVersion="1" companyName="Walker Effects">
   <MAINGROUP id="uKy15r" name="Reverb">
     <GROUP id="{C6BB9179-7C91-B5EE-F460-364DC0CFD2B1}" name="Source">
+      <FILE id="Ehrwav" name="LowPassFilter.h" compile="0" resource="0" file="Source/LowPassFilter.h"/>
+      <FILE id="cM0SYp" name="LowPassFilter.cpp" compile="1" resource="0"
+            file="Source/LowPassFilter.cpp"/>
       <FILE id="GaMZqk" name="CombFilter.cpp" compile="1" resource="0" file="Source/CombFilter.cpp"/>
       <FILE id="E72Wmr" name="CombFilter.h" compile="0" resource="0" file="Source/CombFilter.h"/>
       <FILE id="ri6gfS" name="AllPassFilter.cpp" compile="1" resource="0"

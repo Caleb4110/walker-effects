@@ -50,19 +50,24 @@ void Reverb::prepare(float samplingRate) {
   setDecay(2.5f);
 
   // Set the delay time and feedback for each comb filter
-  float combFilterDelayTimes[4] = { 30.1f, 34.2f, 39.1f, 45.1f };
+  float combFilterDelayTimes[4] = { 38.2540f, 36.3039f, 39.1f, 45.1f };
   
   for (int i = 0; i < combFilters.size(); i++) {
     combFilters[i].setDelayTime(combFilterDelayTimes[i]);
     combFilters[i].setFeedback(decay.getNextValue());
-    combFilters[i].prepare(sampleRate, i % 2 == 0);
+    if (i == 0)
+      combFilters[i].prepare(sampleRate, false);
+    else if (i == 1)
+      combFilters[i].prepare(sampleRate, true);
+    else
+      combFilters[i].prepare(sampleRate, i % 2 == 0);
   }
   
-  allPassFilters[0].setDelayTime(1.2f);
-  allPassFilters[0].setFeedback(0.5f);
+  allPassFilters[0].setDelayTime(7.8685f);
+  allPassFilters[0].setFeedback(0.7f);
   
-  allPassFilters[1].setDelayTime(3.6f);
-  allPassFilters[1].setFeedback(0.5f);
+  allPassFilters[1].setDelayTime(2.5624f);
+  allPassFilters[1].setFeedback(0.7f);
   
   for (auto& allPassFilter : allPassFilters) {
     allPassFilter.prepare(sampleRate);
@@ -80,45 +85,17 @@ void Reverb::process(juce::AudioBuffer<float>& buffer) {
   juce::AudioBuffer<float> wetBuffer(buffer.getNumChannels(),
                                      buffer.getNumSamples());
   wetBuffer.clear();
-
-  for (auto& combFilter : combFilters) {
-    // Create a temporary buffer to hold the output of the comb filter
-    // ensuring each comb filter is processed in parallel
-    juce::AudioBuffer<float> tempBuffer;
-    tempBuffer.makeCopyOf(buffer);
-
-    // Process the comb filter
-    combFilter.process(tempBuffer);
-
-    // Mix the output of the comb filter with the wet buffer
-    for (int channel = 0; channel < numChannels; ++channel) {
-      wetBuffer.addFrom(channel, 0, tempBuffer, channel, 0,
-                        buffer.getNumSamples());
-    }
-  }
+  wetBuffer.makeCopyOf(buffer);
   
-  // Average out the gain levels
-  wetBuffer.applyGain(1.0f / static_cast<float>(combFilters.size()));
-  
-  // Apply allpass filter
-  allPassFilters[0].process(wetBuffer);
-  
-  // Apply allpass filter
-  allPassFilters[1].process(wetBuffer);
-  
-  // Mix the wet buffer with the original input buffer
-  for (int channel = 0; channel < numChannels; ++channel) {
+  for (auto channel = 0; channel < numChannels; ++channel) {
+    
     auto* channelData = buffer.getWritePointer(channel);
-    auto* wetChannelData = wetBuffer.getReadPointer(channel);
-
+    auto* changedData = wetBuffer.getReadPointer(channel);
+    
     for (int i = 0; i < numSamples; ++i) {
-      auto drySample = channelData[i];
-      auto wetSample = wetChannelData[i];
-
-      // Mix the wet sample with the input sample
       float mixVal = mix.getNextValue();
-      channelData[i] = (1.0f - mixVal) * drySample + mixVal * wetSample;
+      
+      channelData[i] = (1.0f - mixVal) * channelData[i] + mixVal * changedData[i];
     }
   }
-  
 }
